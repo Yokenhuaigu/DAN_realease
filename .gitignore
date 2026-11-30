@@ -1,0 +1,29 @@
+# Python 缓存与本地虚拟环境
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# 数据集与权重通过 GitHub Release 保存；源码目录保留下载说明
+/datasets/*
+!/datasets/README.md
+/model/*
+!/model/README.md
+# 训练产物保留在本地
+/checkpoints/
+/cam_result/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.log
+
+# 本地配置与系统文件
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

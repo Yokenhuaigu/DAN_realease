@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>照片表情识别</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% if site_links %}<link rel="stylesheet" href="/static/site-navigation.css">{% endif %}
+  <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body data-predict-api="{{ url_for('predict') }}">
+  <header class="topbar">
+    <div class="shell topbar-content{% if site_links %} site-header-content{% endif %}">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true"></span>
+        <h1>照片表情识别</h1>
+      </div>
+      {% if site_links %}{% with active_page = 'expression' %}{% include 'site-navigation.html' %}{% endwith %}{% endif %}
+      <span class="model-caption">DAN <span aria-hidden="true">·</span> RAF-DB</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="workspace">
+      <section class="panel photo-panel" id="upload-panel" aria-labelledby="upload-title">
+        <header class="panel-heading">
+          <div>
+            <h2 id="upload-title">照片</h2>
+            <p>上传一张照片，查看图中人脸的表情分类。</p>
+          </div>
+          <div class="photo-actions" id="photo-actions" hidden>
+            <button class="button" type="button" id="replace-photo" aria-label="更换照片">更换</button>
+            <button class="button button-quiet" type="button" id="clear-photo" aria-label="清除照片">清除</button>
+          </div>
+        </header>
+        <input id="photo" type="file" name="photo" aria-label="选择照片"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+        <div class="drop-area" id="drop-area">
+          <span class="drop-icon" aria-hidden="true"><i></i></span>
+          <strong>将照片拖到这里</strong>
+          <button class="button button-primary" type="button" id="upload-button">选择照片</button>
+          <span class="file-limit">JPEG / PNG / WebP <span aria-hidden="true">·</span> 最大 12 MB</span>
+        </div>
+        <div class="preview-area" id="preview-area" hidden>
+          <div class="photo-frame" id="photo-frame">
+            <img id="preview-image" alt="待识别照片">
+            <div id="face-boxes" class="face-boxes" role="group" aria-label="照片上的人脸"></div>
+          </div>
+        </div>
+        <div class="photo-meta" id="photo-meta" hidden>
+          <span id="file-name"></span>
+          <span id="image-size" class="mono"></span>
+        </div>
+        <div class="face-selector" id="face-selector" role="group" aria-label="选择人脸" hidden></div>
+        <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+      </section>
+      <section class="panel result-panel" id="result-panel" data-state="idle" aria-labelledby="result-title">
+        <header class="panel-heading">
+          <div>
+            <h2 id="result-title">表情结果</h2>
+            <p>七类表情的模型预测概率</p>
+          </div>
+          <span class="active-face" id="active-face" hidden></span>
+        </header>
+        <div class="result-empty" id="result-empty">
+          <span class="result-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p id="empty-message">选择照片后，这里会显示识别结果。</p>
+        </div>
+        <div class="results" id="results" hidden>
+          <div class="top-result">
+            <div>
+              <span class="top-result-label">概率最高的表情</span>
+              <strong id="top-expression"></strong>
+            </div>
+            <span id="top-probability" class="mono"></span>
+          </div>
+          <h3>概率分布</h3>
+          <ol id="score-list" class="score-list" aria-label="按概率排序的七类表情"></ol>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

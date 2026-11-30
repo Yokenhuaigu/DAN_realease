@@ -1,0 +1,2 @@
+# 兼容原网页目录的安装方式。
+-r ../requirements.txt

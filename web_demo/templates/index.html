@@ -1,0 +1,93 @@
+<!doctype html>
+{% set is_dan = model == 'dan' %}
+{% set model_name = 'DAN' if is_dan else 'ResNet18' %}
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>{{ model_name }} · 人脸表情网络解析</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='explainer-detail.css') }}">
+  {% if is_dan %}<link rel="stylesheet" href="{{ url_for('static', filename='dan-view.css') }}">{% endif %}
+  {% if site_links %}<link rel="stylesheet" href="/static/site-navigation.css">{% endif %}
+  <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body data-model="{{ model }}" data-explore-api="{{ url_for('explore', model=model) }}">
+  <header class="topbar">
+    <div class="shell bar-content{% if site_links %} site-header-content{% endif %}">
+      <h1 class="wordmark"><span class="logo" aria-hidden="true"></span> {{ model_name }}</h1>
+      {% if site_links %}{% with active_page = model %}{% include 'site-navigation.html' %}{% endwith %}{% endif %}
+    </div>
+  </header>
+  <main class="shell main">
+    <div class="workspace">
+      <aside class="input-panel paper" aria-labelledby="photo-title">
+        <header><h2 id="photo-title">固定输入</h2><span class="mono">224 × 224</span></header>
+        <div class="photo-frame">
+          <img id="input-preview" alt="裁剪并缩放后送入模型的人脸" hidden>
+          <span id="photo-placeholder">正在读取固定照片…</span>
+        </div>
+        <p class="input-note">从同一张照片裁出人脸，缩放至 224 × 224，再做训练时使用的 ImageNet 归一化。</p>
+        <details id="photo-source" class="photo-source" hidden>
+          <summary>查看原图和裁剪框</summary>
+          <div class="photo-frame"><img src="/sample-photo" loading="lazy" alt="固定照片原图"><span id="source-crop" aria-hidden="true"></span></div>
+          <p id="crop-description"></p>
+        </details>
+        <div class="scores">
+          <h2>模型预测</h2>
+          <p class="score-note">分数对应当前裁剪输入。</p>
+          <ol id="scores" aria-label="按概率排序的表情预测"></ol>
+        </div>
+      </aside>
+
+      <section class="paper atlas" aria-labelledby="atlas-title">
+        <header class="atlas-header">
+          <div><h2 id="atlas-title">网络与特征图</h2><p id="stage-description">选一张通道图，查看生成它的计算。</p></div>
+          <div class="legend" aria-label="热图颜色图例">
+            <span>正负值 <i class="legend-signed" aria-hidden="true"></i></span>
+            <span>非负值 <i class="legend-positive" aria-hidden="true"></i></span>
+          </div>
+        </header>
+        <nav id="stage-nav" class="stage-nav" aria-label="网络阶段">
+          <button type="button" data-stage="overview" aria-pressed="true">全网</button>
+          <button type="button" data-stage="stem" aria-pressed="false">输入与首层</button>
+          <button type="button" data-stage="layer1" aria-pressed="false">Layer 1</button>
+          <button type="button" data-stage="layer2" aria-pressed="false">Layer 2</button>
+          <button type="button" data-stage="layer3" aria-pressed="false">Layer 3</button>
+          <button type="button" data-stage="layer4" aria-pressed="false">Layer 4</button>
+          {% if is_dan %}
+          <button type="button" data-stage="attention" aria-pressed="false">注意力头</button>
+          <button type="button" data-stage="fusion" aria-pressed="false">多头融合</button>
+          {% endif %}
+          <button type="button" data-stage="head" aria-pressed="false">七分类</button>
+        </nav>
+        <div class="atlas-tools scan-entry" id="conv-scan-entry" hidden>
+          <span><strong>Normalize → Conv 1</strong><span class="scan-entry-note">从三个归一化通道生成一张输出特征图</span></span>
+          <button type="button" id="conv-scan-start">▶ 播放 Conv 1 卷积扫描</button>
+        </div>
+        <div class="atlas-tools" id="block-controls" hidden>
+          <div id="blocks" role="group" aria-label="残差块">
+            <button type="button" data-block="0" aria-pressed="true">第 1 块</button>
+            <button type="button" data-block="1" aria-pressed="false">第 2 块</button>
+          </div>
+          <span id="shortcut-note"></span>
+        </div>
+        {% if is_dan %}
+        <div class="atlas-tools" id="attention-controls" hidden>
+          <div id="attention-heads" role="group" aria-label="注意力头索引"></div>
+          <span>各头读取同一份主干特征，权重独立。</span>
+        </div>
+        {% endif %}
+        <div id="status" role="status" aria-live="polite" class="status">正在读取固定照片的推理结果…</div>
+        <div id="atlas-scroll" class="atlas-scroll" hidden tabindex="0" aria-label="网络特征图，可横向滚动">
+          <div id="graph" class="graph"><canvas id="edges" aria-hidden="true"></canvas><div id="columns" class="columns"></div></div>
+        </div>
+        <section id="operator" class="operator" aria-label="算子解析" hidden></section>
+        <footer class="atlas-foot"><span id="atlas-note">点击特征图展开算子。缩略图展示代表通道。</span><span id="checkpoint" class="mono"></span></footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

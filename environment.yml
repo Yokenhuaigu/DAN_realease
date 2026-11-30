@@ -1,0 +1,9 @@
+# 可选 Conda 安装；依赖版本统一由根目录 requirements.txt 管理。
+name: dan
+channels:
+  - defaults
+dependencies:
+  - python=3.12.4
+  - pip
+  - pip:
+      - -r requirements.txt

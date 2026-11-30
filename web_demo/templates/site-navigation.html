@@ -1,0 +1,7 @@
+<nav aria-label="站点导航" class="site-navigation">
+  {% for page, label, path in site_links %}
+  <a class="site-nav-link" href="{{ path }}"{% if page == active_page %} aria-current="page"{% endif %}>
+    <span class="site-icon site-icon--{{ page }}" aria-hidden="true"></span>{{ label }}
+  </a>
+  {% endfor %}
+</nav>

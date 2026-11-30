@@ -1,0 +1,128 @@
+Experiment: DAN | Pretraining: MS-Celeb | batch=32 lr=0.01 epochs=40
+Normalization: {"data_transforms": {"mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225]}, "data_transforms_val": {"mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225]}}
+Fresh epoch 1; no experiment checkpoint resumed.
+Whole train set size: 12271
+Validation set size: 3068
+[Epoch 1] Training accuracy: 0.6561. Loss: 2.036. LR 0.010000
+[Epoch 1] Validation accuracy:0.7881. bacc:0.6599. Loss:1.517
+best_acc:0.7881
+[Epoch 2] Training accuracy: 0.7754. Loss: 1.459. LR 0.010000
+[Epoch 2] Validation accuracy:0.8292. bacc:0.7034. Loss:1.240
+best_acc:0.8292
+[Epoch 3] Training accuracy: 0.8138. Loss: 1.224. LR 0.010000
+[Epoch 3] Validation accuracy:0.8497. bacc:0.7532. Loss:1.074
+best_acc:0.8497
+[Epoch 4] Training accuracy: 0.8415. Loss: 1.068. LR 0.010000
+[Epoch 4] Validation accuracy:0.8579. bacc:0.7756. Loss:0.968
+best_acc:0.8579
+[Epoch 5] Training accuracy: 0.8520. Loss: 0.964. LR 0.010000
+[Epoch 5] Validation accuracy:0.8654. bacc:0.7803. Loss:0.895
+best_acc:0.8654
+[Epoch 6] Training accuracy: 0.8742. Loss: 0.851. LR 0.010000
+[Epoch 6] Validation accuracy:0.8605. bacc:0.7642. Loss:0.885
+best_acc:0.8654
+[Epoch 7] Training accuracy: 0.8875. Loss: 0.777. LR 0.010000
+[Epoch 7] Validation accuracy:0.8592. bacc:0.7981. Loss:0.838
+best_acc:0.8654
+[Epoch 8] Training accuracy: 0.8921. Loss: 0.729. LR 0.010000
+[Epoch 8] Validation accuracy:0.8569. bacc:0.7677. Loss:0.832
+best_acc:0.8654
+[Epoch 9] Training accuracy: 0.8977. Loss: 0.683. LR 0.010000
+[Epoch 9] Validation accuracy:0.8608. bacc:0.7538. Loss:0.798
+best_acc:0.8654
+[Epoch 10] Training accuracy: 0.9105. Loss: 0.621. LR 0.010000
+[Epoch 10] Validation accuracy:0.8765. bacc:0.7972. Loss:0.727
+best_acc:0.8765
+Model saved.
+[Epoch 11] Training accuracy: 0.9352. Loss: 0.539. LR 0.001000
+[Epoch 11] Validation accuracy:0.8866. bacc:0.8072. Loss:0.696
+best_acc:0.8866
+Model saved.
+[Epoch 12] Training accuracy: 0.9452. Loss: 0.511. LR 0.001000
+[Epoch 12] Validation accuracy:0.8859. bacc:0.8088. Loss:0.698
+best_acc:0.8866
+[Epoch 13] Training accuracy: 0.9457. Loss: 0.504. LR 0.001000
+[Epoch 13] Validation accuracy:0.8924. bacc:0.8169. Loss:0.686
+best_acc:0.8924
+Model saved.
+[Epoch 14] Training accuracy: 0.9487. Loss: 0.491. LR 0.001000
+[Epoch 14] Validation accuracy:0.8892. bacc:0.8142. Loss:0.682
+best_acc:0.8924
+[Epoch 15] Training accuracy: 0.9488. Loss: 0.486. LR 0.001000
+[Epoch 15] Validation accuracy:0.8869. bacc:0.8147. Loss:0.688
+best_acc:0.8924
+[Epoch 16] Training accuracy: 0.9525. Loss: 0.472. LR 0.001000
+[Epoch 16] Validation accuracy:0.8856. bacc:0.8076. Loss:0.692
+best_acc:0.8924
+[Epoch 17] Training accuracy: 0.9559. Loss: 0.464. LR 0.001000
+[Epoch 17] Validation accuracy:0.8856. bacc:0.8082. Loss:0.691
+best_acc:0.8924
+[Epoch 18] Training accuracy: 0.9585. Loss: 0.456. LR 0.001000
+[Epoch 18] Validation accuracy:0.8889. bacc:0.8123. Loss:0.679
+best_acc:0.8924
+[Epoch 19] Training accuracy: 0.9598. Loss: 0.450. LR 0.001000
+[Epoch 19] Validation accuracy:0.8895. bacc:0.8128. Loss:0.671
+best_acc:0.8924
+[Epoch 20] Training accuracy: 0.9588. Loss: 0.448. LR 0.001000
+[Epoch 20] Validation accuracy:0.8898. bacc:0.8095. Loss:0.683
+best_acc:0.8924
+[Epoch 21] Training accuracy: 0.9606. Loss: 0.441. LR 0.000100
+[Epoch 21] Validation accuracy:0.8921. bacc:0.8175. Loss:0.683
+best_acc:0.8924
+[Epoch 22] Training accuracy: 0.9601. Loss: 0.441. LR 0.000100
+[Epoch 22] Validation accuracy:0.8892. bacc:0.8104. Loss:0.683
+best_acc:0.8924
+[Epoch 23] Training accuracy: 0.9621. Loss: 0.435. LR 0.000100
+[Epoch 23] Validation accuracy:0.8866. bacc:0.8053. Loss:0.676
+best_acc:0.8924
+[Epoch 24] Training accuracy: 0.9610. Loss: 0.435. LR 0.000100
+[Epoch 24] Validation accuracy:0.8902. bacc:0.8117. Loss:0.681
+best_acc:0.8924
+[Epoch 25] Training accuracy: 0.9620. Loss: 0.434. LR 0.000100
+[Epoch 25] Validation accuracy:0.8898. bacc:0.8110. Loss:0.678
+best_acc:0.8924
+[Epoch 26] Training accuracy: 0.9600. Loss: 0.443. LR 0.000100
+[Epoch 26] Validation accuracy:0.8882. bacc:0.8099. Loss:0.679
+best_acc:0.8924
+[Epoch 27] Training accuracy: 0.9619. Loss: 0.438. LR 0.000100
+[Epoch 27] Validation accuracy:0.8911. bacc:0.8136. Loss:0.683
+best_acc:0.8924
+[Epoch 28] Training accuracy: 0.9613. Loss: 0.436. LR 0.000100
+[Epoch 28] Validation accuracy:0.8892. bacc:0.8126. Loss:0.678
+best_acc:0.8924
+[Epoch 29] Training accuracy: 0.9660. Loss: 0.427. LR 0.000100
+[Epoch 29] Validation accuracy:0.8895. bacc:0.8097. Loss:0.675
+best_acc:0.8924
+[Epoch 30] Training accuracy: 0.9621. Loss: 0.436. LR 0.000100
+[Epoch 30] Validation accuracy:0.8879. bacc:0.8071. Loss:0.676
+best_acc:0.8924
+[Epoch 31] Training accuracy: 0.9597. Loss: 0.431. LR 0.000010
+[Epoch 31] Validation accuracy:0.8882. bacc:0.8100. Loss:0.676
+best_acc:0.8924
+[Epoch 32] Training accuracy: 0.9641. Loss: 0.426. LR 0.000010
+[Epoch 32] Validation accuracy:0.8872. bacc:0.8076. Loss:0.673
+best_acc:0.8924
+[Epoch 33] Training accuracy: 0.9606. Loss: 0.438. LR 0.000010
+[Epoch 33] Validation accuracy:0.8872. bacc:0.8089. Loss:0.679
+best_acc:0.8924
+[Epoch 34] Training accuracy: 0.9631. Loss: 0.434. LR 0.000010
+[Epoch 34] Validation accuracy:0.8879. bacc:0.8082. Loss:0.677
+best_acc:0.8924
+[Epoch 35] Training accuracy: 0.9625. Loss: 0.435. LR 0.000010
+[Epoch 35] Validation accuracy:0.8889. bacc:0.8102. Loss:0.679
+best_acc:0.8924
+[Epoch 36] Training accuracy: 0.9615. Loss: 0.437. LR 0.000010
+[Epoch 36] Validation accuracy:0.8879. bacc:0.8078. Loss:0.677
+best_acc:0.8924
+[Epoch 37] Training accuracy: 0.9585. Loss: 0.442. LR 0.000010
+[Epoch 37] Validation accuracy:0.8882. bacc:0.8121. Loss:0.679
+best_acc:0.8924
+[Epoch 38] Training accuracy: 0.9606. Loss: 0.438. LR 0.000010
+[Epoch 38] Validation accuracy:0.8875. bacc:0.8088. Loss:0.679
+best_acc:0.8924
+[Epoch 39] Training accuracy: 0.9658. Loss: 0.424. LR 0.000010
+[Epoch 39] Validation accuracy:0.8898. bacc:0.8158. Loss:0.681
+best_acc:0.8924
+[Epoch 40] Training accuracy: 0.9641. Loss: 0.428. LR 0.000010
+[Epoch 40] Validation accuracy:0.8882. bacc:0.8104. Loss:0.677
+best_acc:0.8924
