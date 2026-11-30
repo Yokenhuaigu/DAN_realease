@@ -130,5 +130,4 @@ DAN_realease/
 
 项目代码保留 MIT 许可证和原作者版权声明。数据、初始化权重和训练所得权重分别遵循各自的来源与使用条件。[项目许可证](LICENSE)
 
-- [DAN 作者原始实现及相关论文](https://github.com/yaoing/DAN)
 - [RAF-DB 论文及来源](datasets/README.md)
