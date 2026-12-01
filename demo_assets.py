@@ -18,8 +18,8 @@ DAN_EXPRESSION = DEMO_DIR / "dan_expression.pth"
 DEMO_WEIGHTS = (RESNET18_EXPLAINER, DAN_EXPLAINER, DAN_EXPRESSION)
 
 # Set this after publishing the verified archive to the repository's Release.
-DEMO_ARCHIVE_URL = ""
-DEMO_ARCHIVE_SHA256 = "49390dc105538ac25066d8e5039457d631abfa972e4d5e8b2ac1365c8834ac2d"
+DEMO_ARCHIVE_URL = "https://github.com/Yokenhuaigu/DAN_realease/releases/download/v1.0.0/demo_weights.zip"
+DEMO_ARCHIVE_SHA256 = "9fc3c94ffa689818a5bf67d07cb905ea49952e2f5febecbd0b0ece54a2055161"
 
 
 def ensure_demo_weights(paths=DEMO_WEIGHTS):
