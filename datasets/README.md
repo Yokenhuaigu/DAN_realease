@@ -2,10 +2,6 @@
 
 本项目的完整训练与测试使用 RAF-DB 的 **Basic Expressions** 七类数据，包括原始划分标签和对齐后的人脸图片。下面是作者项目、原始实现及论文。
 
-- [RAF-DB 作者项目页](http://www.whdeng.cn/RAF/model1.html)
-- [DAN 作者提供的 RAF-DB 获取说明](https://github.com/yaoing/DAN#preparation)
-- [RAF-DB 原始论文](https://openaccess.thecvf.com/content_cvpr_2017/html/Li_Reliable_Crowdsourcing_and_CVPR_2017_paper.html)
-
 ## 下载和摆放（推荐：仓库 Release 附件）
 
 数据集已随本仓库的 GitHub Release 发布，以后统一从附件下载：
@@ -49,10 +45,3 @@ Test-Path .\datasets\raf-basic\Image\aligned
 ```powershell
 Get-FileHash .\raf-basic.zip -Algorithm SHA256
 ```
-
-## 注意事项（许可与来源）
-
-- **用途限制**：RAF-DB 版权归原作者（Shan Li 等）所有，仅限非商业学术研究使用；官方条款禁止向第三方再分发。请勿把本附件再次上传、传播或用于任何商业目的。
-- **引用要求**：使用本数据集发表论文或报告时，请引用 RAF-DB 原始论文（Li et al., CVPR 2017，链接见上）。
-- **官方渠道**：正式获取方式为 [作者项目页](http://www.whdeng.cn/RAF/model1.html) 的申请流程（需大学邮箱）。如官方渠道可用，建议以官方发布为准。
-- **附件来源**：本附件由第三方镜像整理重建为项目所需结构（`Image/aligned` + `EmoLabel`），已逐类核对图片数量与官方 Basic 划分一致（训练 12,271 / 测试 3,068，全部为 100×100 对齐人脸），仅作为研究复现的便利存档。
