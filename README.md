@@ -81,7 +81,15 @@ Expand-Archive -LiteralPath .\demo_weights.zip -DestinationPath .
 
 ## 数据集下载
 
-重新训练或计算完整测试集混淆矩阵时，从 RAF-DB 作者提供的渠道获取 **Basic Expressions（七类）** 数据。解压后把 `raf-basic` 放在 `datasets/` 下，核对训练脚本要求的标签文件和对齐图片目录。具体下载入口、放置示例和自检命令见 [RAF-DB 数据集说明](datasets/README.md)。
+重新训练或计算完整测试集混淆矩阵时，从本仓库 [Releases 页面](https://github.com/Yokenhuaigu/DAN_realease/releases) 下载附件 **`raf-basic.zip`**（RAF-DB Basic Expressions 七类，约 60 MB），在项目根目录解压到 `datasets/`：
+
+```powershell
+Expand-Archive -LiteralPath .\raf-basic.zip -DestinationPath .\datasets
+```
+
+解压后应得到 `datasets/raf-basic/EmoLabel/list_patition_label.txt` 与 `datasets/raf-basic/Image/aligned/`。放置示例、自检命令和 SHA-256 校验值见 [RAF-DB 数据集说明](datasets/README.md)。
+
+**注意事项**：RAF-DB 仅限非商业学术研究使用，官方条款禁止再分发，请勿将附件再次传播或用于商业目的；使用时请引用 RAF-DB 论文（CVPR 2017）。官方获取渠道为 [作者项目页](http://www.whdeng.cn/RAF/model1.html)（需大学邮箱申请），附件来源与许可细节见 [数据集说明](datasets/README.md)。
 
 从预训练初始化开始训练之前，请同时按 [训练初始化权重说明](model/README.md) 准备所需权重。
 
