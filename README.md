@@ -2,7 +2,7 @@
 
 一个基于 RAF-DB 的表情识别教学项目。用同一张示例图观察 ResNet18 的逐层计算、DAN 的多头注意力，再上传自己的照片看看模型如何分类。
 
-[快速开始](#快速开始) · [三个网页](#三个网页) · [数据集](datasets/README.md) · [实验结果](#实验结果) · [项目结构](#项目结构)
+[快速开始](#快速开始) · [三个网页](#三个网页) · [训练资源](#训练资源) · [实验结果](#实验结果) · [项目结构](#项目结构)
 
 ## 快速开始
 
@@ -34,9 +34,9 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe run_demo.py
 ```
 
-启动脚本会验证 `cuda:0` 并检查三份演示权重。终端会打印 PyTorch 版本、CUDA 构建版本和显卡型号。已配置正式下载地址的版本会自动获取缺少的权重并核对 SHA-256。
+启动脚本会验证 `cuda:0`，打印 PyTorch 版本、CUDA 构建版本和显卡型号，并下载和校验缺少的演示权重。
 
-本次源码发布需要本地权重包。拿到 `demo_weights.zip` 后，把它放到项目根目录，运行下面的命令并重试启动。压缩包的校验值及公开附件入口见 [演示权重说明](weights/README.md)。
+如果自动下载失败，可手动下载 [演示权重 `demo_weights.zip`](https://github.com/Yokenhuaigu/DAN_realease/releases/tag/v1.0.0)，放到项目根目录，按 [演示权重说明](weights/README.md) 核对 SHA-256 后解压，再重试启动。
 
 ```powershell
 Expand-Archive -LiteralPath .\demo_weights.zip -DestinationPath .
@@ -79,19 +79,17 @@ Expand-Archive -LiteralPath .\demo_weights.zip -DestinationPath .
 
 [逐轮指标 CSV](examples/rafdb-2026-11-16/metrics_by_epoch.csv) · [重新绘图、训练和评估](docs/experiments.md)
 
-## 数据集下载
+## 训练资源
 
-重新训练或计算完整测试集混淆矩阵时，从本仓库 [Releases 页面](https://github.com/Yokenhuaigu/DAN_realease/releases) 下载附件 **`raf-basic.zip`**（RAF-DB Basic Expressions 七类，约 60 MB），在项目根目录解压到 `datasets/`：
+重新训练前，按下表从各自的上游获取数据和初始化权重。完整测试集评估也需要 RAF-DB。
 
-```powershell
-Expand-Archive -LiteralPath .\raf-basic.zip -DestinationPath .\datasets
-```
+| 资源 | 放置位置 | 用途和获取方式 |
+| --- | --- | --- |
+| RAF-DB Basic Expressions | `datasets/raf-basic/` | 供两套训练和完整测试集评估使用。见 [数据申请与目录说明](datasets/README.md)。 |
+| ImageNet-1K V1 权重 | `model/resnet18-baseline.pth` | 供 ResNet18 基线和 DAN `--matched-baseline` 使用。见 [TorchVision 下载与校验步骤](model/README.md#imagenet-初始化)。 |
+| MS-Celeb 初始化权重 | `model/resnet18_dan.pth` | 供 DAN 原配方使用。见 [DAN 作者下载与校验步骤](model/README.md#ms-celeb-初始化)。 |
 
-解压后应得到 `datasets/raf-basic/EmoLabel/list_patition_label.txt` 与 `datasets/raf-basic/Image/aligned/`。放置示例、自检命令和 SHA-256 校验值见 [RAF-DB 数据集说明](datasets/README.md)。
-
-**注意事项**：RAF-DB 仅限非商业学术研究使用，官方条款禁止再分发，请勿将附件再次传播或用于商业目的；使用时请引用 RAF-DB 论文（CVPR 2017）。官方获取渠道为 [作者项目页](http://www.whdeng.cn/RAF/model1.html)（需大学邮箱申请），附件来源与许可细节见 [数据集说明](datasets/README.md)。
-
-从预训练初始化开始训练之前，请同时按 [训练初始化权重说明](model/README.md) 准备所需权重。
+只运行网页时，准备 [网页演示权重](weights/README.md) 即可。数据和初始化权重就绪后，按 [训练与评估指南](docs/experiments.md) 运行对应命令。
 
 ## 项目结构
 
@@ -136,6 +134,8 @@ DAN_realease/
 
 ## 参考与许可
 
-项目代码保留 MIT 许可证和原作者版权声明。数据、初始化权重和训练所得权重分别遵循各自的来源与使用条件。[项目许可证](LICENSE)
+DAN 的网络与训练实现基于 Zhengyao Wen 等人的 [DAN 官方代码](https://github.com/yaoing/DAN)。本项目增加了 ResNet18 基线、匹配训练配置、交互式模型可视化和实验复现指南。代码保留上游版权声明与 [MIT 许可证](LICENSE)。数据和权重遵循各自来源的使用条件。
 
+- [DAN 论文](https://arxiv.org/abs/2109.07270)
 - [RAF-DB 论文及来源](datasets/README.md)
+
