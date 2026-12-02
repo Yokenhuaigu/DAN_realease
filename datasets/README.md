@@ -1,19 +1,12 @@
 # RAF-DB Basic Expressions 数据集
 
-本项目的完整训练与测试使用 RAF-DB 的 **Basic Expressions** 七类数据，包括原始划分标签和对齐后的人脸图片。下面是作者项目、原始实现及论文。
+本项目使用 RAF-DB 的 **Basic Expressions** 七类子集，读取原始划分标签和对齐后的人脸图片。
 
-## 下载和摆放（推荐：仓库 Release 附件）
+## 申请与摆放
 
-数据集已随本仓库的 GitHub Release 发布，以后统一从附件下载：
+从 [RAF-DB 作者项目页](http://www.whdeng.cn/RAF/model1.html) 按要求申请 Basic Expressions。若项目页无法访问，可从 [CVPR 2017 论文](https://openaccess.thecvf.com/content_cvpr_2017/html/Li_Reliable_Crowdsourcing_and_CVPR_2017_paper.html) 查询作者联系方式。取得数据后，按提供方的使用条件使用。
 
-1. 打开 [Releases 页面](https://github.com/Yokenhuaigu/DAN_realease/releases)，在 `raf-basic-v1` 中下载附件 `raf-basic.zip`（约 60 MB，SHA-256 见下方校验）。
-2. 在项目根目录解压到 `datasets/`：
-
-```powershell
-Expand-Archive -LiteralPath .\raf-basic.zip -DestinationPath .\datasets
-```
-
-3. 确认目录与下面的示例一致。
+先解压获准取得的档案，再将 `raf-basic` 目录放进项目的 `datasets/`。如果解压出的目录有额外的外层文件夹，找到同时含有 `EmoLabel/` 和 `Image/` 的子目录，将该子目录置于 `datasets/raf-basic/`。
 
 ```text
 datasets/
@@ -37,11 +30,7 @@ Test-Path .\datasets\raf-basic\Image\aligned
 
 两个命令都应显示 `True`。标准七类划分为 **12,271 张训练图像和 3,068 张测试图像**。随后按 [训练和评估指南](../docs/experiments.md) 准备初始化权重并执行训练。
 
-### 附件校验
+## 引用
 
-- 文件：`raf-basic.zip`（62,976,504 字节）
-- SHA-256：`09bb35c1536db727998c6d537608adba526368f2b03af27b830bb9a8870dc550`
+Shan Li、Weihong Deng、JunPing Du，*Reliable Crowdsourcing and Deep Locality-Preserving Learning for Expression Recognition in the Wild*，CVPR 2017。[论文](https://openaccess.thecvf.com/content_cvpr_2017/html/Li_Reliable_Crowdsourcing_and_CVPR_2017_paper.html)
 
-```powershell
-Get-FileHash .\raf-basic.zip -Algorithm SHA256
-```
