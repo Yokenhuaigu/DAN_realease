@@ -131,10 +131,3 @@ DAN_realease/
 ```
 
 训练与绘图运行后会在本地生成 `checkpoints/` 和 `cam_result/` 等输出目录。
-
-## 参考与许可
-
-DAN 的网络与训练实现基于 Zhengyao Wen 等人的 [DAN 官方代码](https://github.com/yaoing/DAN)。本项目增加了 ResNet18 基线、匹配训练配置、交互式模型可视化和实验复现指南。代码保留上游版权声明与 [MIT 许可证](LICENSE)。数据和权重遵循各自来源的使用条件。
-
-- [DAN 论文](https://arxiv.org/abs/2109.07270)
-- [RAF-DB 论文及来源](datasets/README.md)
