@@ -79,17 +79,7 @@ Expand-Archive -LiteralPath .\demo_weights.zip -DestinationPath .
 
 [逐轮指标 CSV](examples/rafdb-2026-11-16/metrics_by_epoch.csv) · [重新绘图、训练和评估](docs/experiments.md)
 
-## 训练资源
 
-重新训练前，按下表获取本仓库 Release 中的数据和初始化权重。完整测试集评估也需要 RAF-DB。
-
-| 资源 | 放置位置 | 用途和获取方式 |
-| --- | --- | --- |
-| RAF-DB Basic Expressions | `datasets/raf-basic/` | 供两套训练和完整测试集评估使用。见 [数据下载与目录说明](datasets/README.md)。 |
-| ImageNet-1K V1 权重 | `model/resnet18-baseline.pth` | 供 ResNet18 基线和 DAN `--matched-baseline` 使用。见 [ImageNet 权重下载](model/README.md#imagenet-初始化)。 |
-| MS-Celeb 初始化权重 | `model/resnet18_dan.pth` | 供 DAN 原配方使用。见 [MS-Celeb 权重下载](model/README.md#ms-celeb-初始化)。 |
-
-只运行网页时，准备 [网页演示权重](weights/README.md) 即可。数据和初始化权重就绪后，按 [训练与评估指南](docs/experiments.md) 运行对应命令。
 
 ## 项目结构
 
