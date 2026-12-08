@@ -6,7 +6,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 
 def test_curves_read_legacy_and_current_epoch_summaries(tmp_path):
-    from plot_training_curves import read_epoch_metrics
+    from evaluation.plot_training_curves import read_epoch_metrics
 
     log = tmp_path / "training.log"
     log.write_text(
@@ -26,7 +26,7 @@ def test_curves_read_legacy_and_current_epoch_summaries(tmp_path):
 
 
 def test_curves_reject_conflicting_records_in_one_log(tmp_path):
-    from plot_training_curves import read_epoch_metrics
+    from evaluation.plot_training_curves import read_epoch_metrics
 
     log = tmp_path / "training.log"
     log.write_text(
@@ -40,7 +40,7 @@ def test_curves_reject_conflicting_records_in_one_log(tmp_path):
 
 
 def test_confusion_matrix_keeps_all_classes_and_uses_true_rows():
-    from plot_confusion_matrix import evaluate_confusion_matrix
+    from evaluation.plot_confusion_matrix import evaluate_confusion_matrix
 
     class TupleOutput(nn.Module):
         def forward(self, inputs):
@@ -59,7 +59,7 @@ def test_confusion_matrix_keeps_all_classes_and_uses_true_rows():
 
 
 def test_grad_cam_uses_requested_logit_and_handles_zero_positive_activation():
-    from run_grad_cam import compute_grad_cam
+    from evaluation.run_grad_cam import compute_grad_cam
 
     class ExampleModel(nn.Module):
         def __init__(self):

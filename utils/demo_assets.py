@@ -10,7 +10,7 @@ from urllib.request import urlopen
 from zipfile import BadZipFile, ZipFile
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEMO_DIR = PROJECT_ROOT / "weights" / "demo"
 RESNET18_EXPLAINER = DEMO_DIR / "resnet18_explainer.pth"
 DAN_EXPLAINER = DEMO_DIR / "dan_explainer.pth"

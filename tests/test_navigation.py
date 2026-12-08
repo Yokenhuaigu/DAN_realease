@@ -2,8 +2,8 @@ from io import BytesIO
 
 from PIL import Image
 
-from expression_web.app import create_app as create_expression_app
-from web_demo.app import create_app as create_explainer_app
+from web.expression.app import create_app as create_expression_app
+from web.explainer.app import create_app as create_explainer_app
 
 
 def test_combined_pages_share_navigation_and_keep_their_own_assets():

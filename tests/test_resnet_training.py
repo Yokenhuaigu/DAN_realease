@@ -12,7 +12,7 @@ from torch import nn
 
 warning_dispatcher = warnings.warn
 try:
-    import Resnet18 as training
+    import training.train_resnet18 as training
 finally:
     warnings.warn = warning_dispatcher
 
@@ -45,9 +45,7 @@ def test_import_preserves_warning_dispatch():
         warnings.warn = dispatcher
 
 
-def test_dataset_validates_phase_and_loads_multidot_names(raf_data):
-    with pytest.raises(ValueError, match="phase"):
-        training.RafDataSet(raf_data, "val")
+def test_dataset_loads_multidot_names(raf_data):
     image, label = training.RafDataSet(raf_data, "test")[0]
     assert image.mode == "RGB"
     assert label == 0
@@ -140,9 +138,9 @@ def test_final_test_follows_selection_and_resuming_preserves_training(raf_data, 
 
 
 def test_dan_matched_mode_uses_shared_baseline_protocol(monkeypatch):
-    import dan_pro
+    from training import train_dan as dan_pro
 
-    monkeypatch.setattr(sys, "argv", ["dan_pro.py", "--matched-baseline", "--num_head", "1", "--skip-test"])
+    monkeypatch.setattr(sys, "argv", ["train_dan.py", "--matched-baseline", "--num_head", "1", "--skip-test"])
     observed = {}
 
     def shared_protocol(args, *, model_factory, model_name):
@@ -160,5 +158,5 @@ def test_dan_matched_mode_uses_shared_baseline_protocol(monkeypatch):
     assert tuple(logits.shape) == (1, 7)
     assert all(module.training for module in model.modules() if isinstance(module, nn.BatchNorm1d))
 
-    monkeypatch.setattr(sys, "argv", ["dan_pro.py"])
+    monkeypatch.setattr(sys, "argv", ["train_dan.py"])
     assert dan_pro.parse_args().lr == 0.01

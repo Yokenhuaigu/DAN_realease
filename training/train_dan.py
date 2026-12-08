@@ -17,10 +17,15 @@
 # 1. 依赖导入
 # =============================================================================
 import os
+from pathlib import Path
 import sys
 from functools import partial
 from tqdm import tqdm
 import argparse
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from PIL import Image
 import numpy as np
@@ -33,8 +38,8 @@ from torchvision import transforms
 from sklearn.metrics import balanced_accuracy_score
 
 from networks.dan import DAN
-from gpu_runtime import CudaUnavailable, require_cuda
-import Resnet18 as baseline_training
+from training import train_resnet18 as baseline_training
+from utils.gpu_runtime import CudaUnavailable, require_cuda
 
 
 # =============================================================================

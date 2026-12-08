@@ -5,12 +5,13 @@ from io import BytesIO
 from pathlib import Path
 from threading import Lock
 
-from Resnet18 import LABELS, RGB_MEAN, RGB_STD, ResNet18
+from networks.resnet18 import ResNet18
+from training.train_resnet18 import LABELS, RGB_MEAN, RGB_STD
 import torch
 from torchvision import transforms
 
 
-CHECKPOINTS = Path(__file__).resolve().parents[1] / "checkpoints"
+CHECKPOINTS = Path(__file__).resolve().parents[2] / "checkpoints"
 
 
 def score_rows(scores):

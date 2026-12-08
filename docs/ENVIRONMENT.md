@@ -1,6 +1,6 @@
 # 环境配置、CUDA 自检与排错
 
-从项目根目录打开 PowerShell。根目录下应能看到 `requirements.txt` 和 `run_demo.py`。本说明以 **Windows 64 位、Python 3.12、NVIDIA GPU** 为运行环境。
+从项目根目录打开 PowerShell。根目录下应能看到 `requirements.txt` 以及 `web/`、`training/` 等代码目录。本说明以 **Windows 64 位、Python 3.12、NVIDIA GPU** 为运行环境。
 
 ## 安装
 
@@ -37,7 +37,7 @@ py -3.12 -m venv .venv
 | `nvidia-smi` 找不到或未识别显卡 | 在 Windows 设备管理器检查 NVIDIA 显卡和驱动。安装兼容的 NVIDIA 驱动后重新检查。 |
 | PyTorch 版本缺少 `+cu118`，或 `CUDA available: False` | 确认使用项目自己的 `.venv\Scripts\python.exe`。核对驱动和依赖清单，必要时在新虚拟环境按安装步骤重装。 |
 | 缺少演示权重 | 核对三个 `.pth` 文件是否直接位于 `weights/demo/`。已取得压缩包时，从项目根目录解压，然后重试。 |
-| 端口 17862 已占用 | 运行 `.\.venv\Scripts\python.exe run_demo.py --port 17863`，再打开 `http://127.0.0.1:17863`。 |
+| 端口 17862 已占用 | 运行 `.\.venv\Scripts\python.exe web/run_demo.py --port 17863`，再打开 `http://127.0.0.1:17863`。 |
 | 训练时显存不足 | 降低 `--batch_size`。Windows 环境下可以先用 `--workers 0` 排除多进程读取问题。 |
 
 ## 维护者运行测试
@@ -46,13 +46,13 @@ py -3.12 -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m pytest -q tests web_demo/tests expression_web/tests
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
 浏览器侧的纯 JavaScript 测试需要 Node.js。
 
 ```powershell
-node --test web_demo/tests/frontend.test.mjs
+node --test tests/frontend.test.mjs
 ```
 
-模型相关验收需要已准备的演示权重和可用的 NVIDIA GPU。报告结果时列出跳过项与原因，并通过实际打开三页、查看算子和上传示例照片验证用户流程。相关资源见 [演示权重说明](weights/README.md)。
+模型相关验收需要已准备的演示权重和可用的 NVIDIA GPU。报告结果时列出跳过项与原因，并通过实际打开三页、查看算子和上传示例照片验证用户流程。相关资源见 [演示权重说明](../weights/README.md)。

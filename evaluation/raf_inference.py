@@ -5,8 +5,9 @@ from pathlib import Path
 import torch
 
 from networks.dan import DAN
-from gpu_runtime import CudaUnavailable, require_cuda
-from Resnet18 import LABELS, RGB_MEAN, RGB_STD, ResNet18, evaluation_transform
+from networks.resnet18 import ResNet18
+from training.train_resnet18 import LABELS, RGB_MEAN, RGB_STD, evaluation_transform
+from utils.gpu_runtime import CudaUnavailable, require_cuda
 
 
 def add_inference_arguments(parser) -> None:

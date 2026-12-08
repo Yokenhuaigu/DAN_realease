@@ -1,7 +1,7 @@
 import pytest
 
-from web_demo.app import FIXED_CHECKPOINT, FIXED_PHOTO, create_app
-from web_demo.recognition import ExpressionRecognizer
+from web.explainer.app import FIXED_CHECKPOINT, FIXED_PHOTO, create_app
+from web.explainer.recognition import ExpressionRecognizer
 
 
 @pytest.fixture(scope="module")

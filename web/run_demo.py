@@ -1,8 +1,14 @@
 """Start the three-tab GPU demo from the project directory."""
 
 import argparse
+from pathlib import Path
+import sys
 
-from gpu_runtime import require_cuda
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from utils.gpu_runtime import require_cuda
 
 
 def main():
@@ -12,7 +18,7 @@ def main():
 
     try:
         device = require_cuda()
-        from web_demo.app import serve
+        from web.explainer.app import serve
 
         serve(device, args.port, with_expression=True)
     except (ImportError, OSError, RuntimeError) as error:

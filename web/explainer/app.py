@@ -2,7 +2,13 @@
 
 import argparse
 from pathlib import Path
+import sys
 from threading import Lock
+
+if __package__ in (None, ""):
+    PROJECT_ROOT = Path(__file__).resolve().parents[2]
+    if str(PROJECT_ROOT) not in sys.path:
+        sys.path.insert(0, str(PROJECT_ROOT))
 
 from flask import Flask, abort, jsonify, render_template, request, send_file
 from jinja2 import ChoiceLoader
@@ -10,10 +16,9 @@ from PIL import Image
 from werkzeug.exceptions import BadRequest
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 
-from demo_assets import DAN_EXPLAINER, DAN_EXPRESSION, RESNET18_EXPLAINER, ensure_demo_weights
-from gpu_runtime import require_cuda
-
-from .recognition import ExpressionRecognizer, ModelUnavailable
+from utils.demo_assets import DAN_EXPLAINER, DAN_EXPRESSION, RESNET18_EXPLAINER, ensure_demo_weights
+from utils.gpu_runtime import require_cuda
+from web.explainer.recognition import ExpressionRecognizer, ModelUnavailable
 
 
 FIXED_PHOTO = Path(__file__).resolve().parent / "assets" / "fixed-face.png"
@@ -133,8 +138,8 @@ def serve(device, port, *, with_expression):
     dan_recognizer = ExpressionRecognizer(DAN_CHECKPOINT, device, architecture="dan")
     expression_app = None
     if with_expression:
-        from expression_web.app import create_app as create_expression_app
-        from expression_web.classifier import ExpressionClassifier
+        from web.expression.app import create_app as create_expression_app
+        from web.expression.classifier import ExpressionClassifier
 
         expression_app = create_expression_app(ExpressionClassifier(DAN_EXPRESSION, device))
     print(f"请在浏览器打开 http://127.0.0.1:{port}（模型设备 {device}）", flush=True)

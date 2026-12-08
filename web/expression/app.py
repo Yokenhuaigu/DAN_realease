@@ -3,15 +3,21 @@
 import argparse
 import base64
 from io import BytesIO
+from pathlib import Path
+import sys
+
+if __package__ in (None, ""):
+    PROJECT_ROOT = Path(__file__).resolve().parents[2]
+    if str(PROJECT_ROOT) not in sys.path:
+        sys.path.insert(0, str(PROJECT_ROOT))
 
 from flask import Flask, jsonify, render_template, request
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from demo_assets import ensure_demo_weights
-from gpu_runtime import require_cuda
-
-from .classifier import CHECKPOINT, ExpressionClassifier, ModelUnavailable
+from utils.demo_assets import ensure_demo_weights
+from utils.gpu_runtime import require_cuda
+from web.expression.classifier import CHECKPOINT, ExpressionClassifier, ModelUnavailable
 
 
 MAX_UPLOAD_BYTES = 12 * 1024 * 1024

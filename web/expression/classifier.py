@@ -8,8 +8,8 @@ import numpy as np
 import torch
 from torchvision import transforms
 
-from demo_assets import DAN_EXPRESSION
 from networks.dan import DAN
+from utils.demo_assets import DAN_EXPRESSION
 
 
 # The highest recorded validation accuracy among the saved RAF-DB runs.

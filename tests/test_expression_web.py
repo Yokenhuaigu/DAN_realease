@@ -9,11 +9,11 @@ import pytest
 import torch
 from PIL import Image
 
-from expression_web.app import create_app
-from expression_web.classifier import CHECKPOINT, EXPRESSIONS, ExpressionClassifier
+from web.expression.app import create_app
+from web.expression.classifier import CHECKPOINT, EXPRESSIONS, ExpressionClassifier
 
 
-PUBLIC_SAMPLE = Path(__file__).resolve().parents[2] / "web_demo" / "assets" / "fixed-face.png"
+PUBLIC_SAMPLE = Path(__file__).resolve().parents[1] / "web" / "explainer" / "assets" / "fixed-face.png"
 
 
 def upload(client, image, name="photo.png"):

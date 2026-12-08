@@ -6,10 +6,10 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from web_demo import explainer
-from web_demo.app import FIXED_CHECKPOINT, FIXED_PHOTO, create_app
-from web_demo.explainer import Node, Trace, make_trace
-from web_demo.recognition import ExpressionRecognizer
+from web.explainer import explainer
+from web.explainer.app import FIXED_CHECKPOINT, FIXED_PHOTO, create_app
+from web.explainer.explainer import Node, Trace, make_trace
+from web.explainer.recognition import ExpressionRecognizer
 
 import torch
 from torch import nn

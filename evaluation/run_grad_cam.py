@@ -2,14 +2,24 @@
 
 import argparse
 from pathlib import Path
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from matplotlib.figure import Figure
 from PIL import Image, ImageOps
 import torch
 from torch.nn import functional as F
 
-from raf_inference import add_inference_arguments, classification_logits, load_expression_model, select_device
-from Resnet18 import LABELS
+from evaluation.raf_inference import (
+    add_inference_arguments,
+    classification_logits,
+    load_expression_model,
+    select_device,
+)
+from training.train_resnet18 import LABELS
 
 
 @torch.enable_grad()

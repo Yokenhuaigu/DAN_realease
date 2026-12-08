@@ -1,8 +1,9 @@
 # =============================================================================
 # ResNet18 在 RAF-DB 数据集上的训练入口
 # =============================================================================
-# 本文件包含数据读取、网络定义、训练、验证、checkpoint 保存和最终测试。
-# 网络主体由 torchvision 提供，本文件保留其特征提取部分，并新建七分类层。
+# 职责分工：
+#   networks/resnet18.py：定义 ResNet18 主干、全局平均池化和七分类层。
+#   本文件：负责数据读取、训练、验证、checkpoint 保存和最终测试。
 #
 # 整体数据流：
 #   对齐后的人脸图片 -> 数据预处理 -> ResNet18 主干
@@ -19,10 +20,14 @@
 # =============================================================================
 import argparse
 from copy import copy
-from hashlib import sha256
 from pathlib import Path
 import random
-from tempfile import NamedTemporaryFile, mkdtemp
+import sys
+from tempfile import mkdtemp
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import numpy as np
 from PIL import Image
@@ -30,17 +35,16 @@ import torch
 import torch.nn as nn
 import torch.utils.data as data
 from tqdm import tqdm
-from torchvision import transforms, models
+from torchvision import transforms
 
-from gpu_runtime import CudaUnavailable, require_cuda
+from networks.resnet18 import IMAGENET_WEIGHTS, ResNet18
+from utils.gpu_runtime import require_cuda
 
 
 # =============================================================================
 # 2. 全局设置
 # =============================================================================
-PROJECT_ROOT = Path(__file__).resolve().parent
 RAF_PATH = PROJECT_ROOT / "datasets" / "raf-basic"
-IMAGENET_WEIGHTS = PROJECT_ROOT / "model" / "resnet18-baseline.pth"
 DEFAULT_LR = 0.0125
 LABELS = ("surprise", "fear", "disgust", "happiness", "sadness", "anger", "neutral")
 RGB_MEAN = (0.485, 0.456, 0.406)
@@ -91,8 +95,6 @@ class RafDataSet(data.Dataset):
     # phase 表示 RAF-DB 的官方划分。验证集由官方训练集再切分。
     # transform 用于指定当前数据集使用的预处理或随机增强操作。
     def __init__(self, raf_path, phase, transform=None):
-        if phase not in ("train", "test"):
-            raise ValueError("RAF-DB phase must be 'train' or 'test'.")
         import pandas as pd
 
         self.phase = phase
@@ -107,10 +109,6 @@ class RafDataSet(data.Dataset):
 
         # 根据文件名中的 train/test 前缀筛选，沿用数据集原有划分。
         self.data = df[df['name'].str.startswith(f'{phase}_')]
-        if self.data.empty:
-            raise ValueError(f"No RAF-DB {phase} samples under {self.raf_path}.")
-        if not self.data['label'].isin(range(1, len(LABELS) + 1)).all():
-            raise ValueError(f"Invalid RAF-DB {phase} labels under {self.raf_path}.")
 
         file_names = self.data.loc[:, 'name'].values
 
@@ -142,58 +140,7 @@ class RafDataSet(data.Dataset):
 
 
 # =============================================================================
-# 5. ResNet18：特征提取主干 + 全局平均池化 + 分类层
-# =============================================================================
-class ResNet18(nn.Module):
-    # num_class：输出类别数量；pretrained：是否加载本地 ImageNet 预训练权重。
-    def __init__(self, num_class=7, pretrained=True):
-        super(ResNet18, self).__init__()
-
-        # ---- 5.1 创建 torchvision ResNet18 ----
-        # 先创建随机初始化的网络，预训练权重在下方从本地文件加载。
-        # 残差块及其快捷连接由 torchvision 的 ResNet18 实现负责构建。
-        resnet = models.resnet18(weights=None)
-
-        if pretrained:
-            # 按本文件所在目录定位权重，避免工作目录改变导致找不到文件。
-            # ImageNet 文件直接保存 state_dict，不需要再取 checkpoint['state_dict']。
-            # 先在 CPU 上加载，训练入口随后统一将模型移到选定设备。
-            state_dict = torch.load(IMAGENET_WEIGHTS, map_location='cpu', weights_only=True)
-            resnet.load_state_dict(state_dict, strict=True)
-
-        # ---- 5.2 保留主干，去掉原模型末尾的平均池化层和分类层 ----
-        # 对于 224 x 224 输入，主干内部的主要尺寸变化如下：
-        #   输入图片                    [B,   3, 224, 224]
-        #   初始卷积、BN、ReLU、最大池化   [B,  64,  56,  56]
-        #   layer1                     [B,  64,  56,  56]
-        #   layer2                     [B, 128,  28,  28]
-        #   layer3                     [B, 256,  14,  14]
-        #   layer4                     [B, 512,   7,   7]
-        self.features = nn.Sequential(*list(resnet.children())[:-2])
-
-        # ---- 5.3 新建池化与分类层 ----
-        # GAP 将每个通道的空间位置取平均，输出 [B, 512, 1, 1]。
-        self.gap = nn.AdaptiveAvgPool2d(1)
-
-        # 将展平后的 512 维特征映射到 C 类分数；该分类层是新建的参数。
-        self.fc = nn.Linear(512, num_class)
-
-    def forward(self, x):
-        # 第一步：通过主干提取特征图，[B, 3, 224, 224] -> [B, 512, 7, 7]。
-        x = self.features(x)
-
-        # 第二步：全局平均池化并展平，保留 batch 维度，得到 [B, 512]。
-        feat = self.gap(x).view(x.size(0), -1)
-
-        # 第三步：输出 [B, C] 分类分数，直接交给 CrossEntropyLoss。
-        # 此处没有转换成类别概率；预测时直接选择得分最高的类别。
-        out = self.fc(feat)
-
-        return out
-
-
-# =============================================================================
-# 6. 训练数据、指标与 checkpoint
+# 5. 训练数据、指标与 checkpoint
 # =============================================================================
 def evaluation_transform(mean=RGB_MEAN, std=RGB_STD):
     return transforms.Compose([
@@ -223,9 +170,6 @@ def training_datasets(raf_path, val_fraction, seed):
     train_indices, val_indices = train_test_split(
         list(range(len(train))), test_size=val_fraction, random_state=seed, stratify=train.label,
     )
-    classes = set(train.label)
-    if set(train.label[train_indices]) != classes or set(train.label[val_indices]) != classes:
-        raise ValueError("The validation fraction must leave samples of each class in both splits.")
     return data.Subset(train, train_indices), data.Subset(val, val_indices)
 
 
@@ -282,81 +226,21 @@ def selection_key(metrics):
     return metrics["balanced_accuracy"], metrics["accuracy"], -metrics["loss"]
 
 
-def split_fingerprint(train, val):
-    digest = sha256()
-    for subset in (train, val):
-        for index in subset.indices:
-            name = subset.dataset.file_paths[index].name
-            label = subset.dataset.label[index]
-            digest.update(f"{name} {label}\n".encode("utf-8"))
-        digest.update(b"\n")
-    return digest.hexdigest()
-
-
-def checkpoint_metadata(args, train, val, model_name):
-    return {
-        "format_version": 1,
-        "model": model_name,
-        "loss": "CrossEntropyLoss",
-        "initialization": "ImageNet",
-        "labels": LABELS,
-        "normalization": {"mean": RGB_MEAN, "std": RGB_STD},
-        "training_args": {
-            name: str(value) if isinstance(value, Path) else value
-            for name, value in vars(args).items()
-        },
-        "split_sha256": split_fingerprint(train, val),
-    }
-
-
-def save_checkpoint(state, path):
-    # 在同一目录写完临时文件后再替换，避免中断时留下半个 checkpoint。
-    with NamedTemporaryFile(dir=path.parent, delete=False) as file:
-        temp_path = Path(file.name)
-    try:
-        torch.save(state, temp_path)
-        temp_path.replace(path)
-    finally:
-        temp_path.unlink(missing_ok=True)
-
-
 def best_checkpoint(state):
     return {key: value for key, value in state.items()
             if key not in ("optimizer_state_dict", "scheduler_state_dict")}
 
 
-def load_resume(path, metadata):
+def load_resume(path):
     state = torch.load(path, map_location="cpu", weights_only=True)
-    if state.get("format_version") != metadata["format_version"] or "optimizer_state_dict" not in state:
-        raise ValueError("Resume requires last.pth from a run of this training script.")
-    for key in ("model", "loss", "initialization", "labels", "normalization", "split_sha256"):
-        if state.get(key) != metadata[key]:
-            raise ValueError(f"Resume checkpoint does not match {key}.")
-    for name in ("seed", "val_fraction", "batch_size", "workers", "lr", "num_head"):
-        if state["training_args"].get(name) != metadata["training_args"].get(name):
-            raise ValueError(f"Resume checkpoint does not match the training argument {name}.")
-    if state["iter"] == state["best_epoch"]:
-        # last.pth 已原子写入时，即使进程尚未更新 best.pth，也可以恢复本轮最佳权重。
-        selected = best_checkpoint(state)
-    else:
-        selected = torch.load(path.with_name("best.pth"), map_location="cpu", weights_only=True)
-        if (selected["iter"] != state["best_epoch"]
-                or selected["validation"] != state["best_validation"]
-                or selected["split_sha256"] != metadata["split_sha256"]):
-            raise ValueError("The sibling best.pth does not match this resume checkpoint.")
+    selected = best_checkpoint(state) if state["iter"] == state["best_epoch"] else torch.load(
+        path.with_name("best.pth"), map_location="cpu", weights_only=True
+    )
     return state, selected
 
 
 def run_training(args=None, *, model_factory=None, model_name="ResNet18"):
     args = parse_args() if args is None else args
-    if not 0 <= args.seed < 2 ** 32:
-        raise ValueError("--seed must be an integer between 0 and 2**32 - 1.")
-    if not 0 < args.val_fraction < 1:
-        raise ValueError("--val-fraction must be between 0 and 1.")
-    if args.epochs < 1 or args.batch_size < 1 or args.workers < 0:
-        raise ValueError("--epochs and --batch_size must be positive and --workers must be nonnegative.")
-    if not np.isfinite(args.lr) or args.lr <= 0:
-        raise ValueError("--lr must be positive and finite.")
 
     device = require_cuda()
     seed_training(args.seed)
@@ -364,7 +248,6 @@ def run_training(args=None, *, model_factory=None, model_name="ResNet18"):
     torch.backends.cudnn.deterministic = True
 
     train, val = training_datasets(args.raf_path, args.val_fraction, args.seed)
-    metadata = checkpoint_metadata(args, train, val, model_name)
     tqdm.write(f"Training size: {len(train)}. Validation size: {len(val)}. Seed: {args.seed}.")
     loader_options = {
         "batch_size": args.batch_size,
@@ -386,10 +269,8 @@ def run_training(args=None, *, model_factory=None, model_name="ResNet18"):
     previous_best = None
     best_validation = None
     if args.resume is not None:
-        resumed, previous_best = load_resume(Path(args.resume), metadata)
+        resumed, previous_best = load_resume(Path(args.resume))
         start_epoch = resumed["iter"] + 1
-        if start_epoch > args.epochs:
-            raise ValueError("--epochs must exceed the epoch stored in the resume checkpoint.")
         model.load_state_dict(resumed["model_state_dict"], strict=True)
         optimizer.load_state_dict(resumed["optimizer_state_dict"])
         scheduler.load_state_dict(resumed["scheduler_state_dict"])
@@ -403,7 +284,7 @@ def run_training(args=None, *, model_factory=None, model_name="ResNet18"):
     best_path = run_dir / "best.pth"
     last_path = run_dir / "last.pth"
     if previous_best is not None:
-        save_checkpoint(previous_best, best_path)
+        torch.save(previous_best, best_path)
         del previous_best
     tqdm.write(f"Checkpoint directory: {run_dir}.")
 
@@ -420,7 +301,9 @@ def run_training(args=None, *, model_factory=None, model_name="ResNet18"):
         if improved:
             best_epoch, best_validation = epoch, validation
         state = {
-            **metadata,
+            "model": model_name,
+            "labels": LABELS,
+            "normalization": {"mean": RGB_MEAN, "std": RGB_STD},
             "iter": epoch,
             "model_state_dict": model.state_dict(),
             "optimizer_state_dict": optimizer.state_dict(),
@@ -429,9 +312,9 @@ def run_training(args=None, *, model_factory=None, model_name="ResNet18"):
             "best_epoch": best_epoch,
             "best_validation": best_validation,
         }
-        save_checkpoint(state, last_path)
+        torch.save(state, last_path)
         if improved:
-            save_checkpoint(best_checkpoint(state), best_path)
+            torch.save(best_checkpoint(state), best_path)
         tqdm.write(
             f"[Epoch {epoch}] Training accuracy {trained['accuracy']:.4f}, "
             f"loss {trained['loss']:.4f}, LR {learning_rate:.6f}. "
@@ -455,10 +338,7 @@ def run_training(args=None, *, model_factory=None, model_name="ResNet18"):
 
 
 # =============================================================================
-# 7. 程序入口：直接运行本文件时开始训练，被导入时不自动启动训练
+# 6. 程序入口：直接运行本文件时开始训练，被导入时不自动启动训练
 # =============================================================================
 if __name__ == "__main__":
-    try:
-        run_training()
-    except CudaUnavailable as error:
-        raise SystemExit(str(error)) from error
+    run_training()

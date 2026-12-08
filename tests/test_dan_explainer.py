@@ -6,8 +6,8 @@ import pytest
 import torch
 from PIL import Image
 
-from web_demo.app import DAN_CHECKPOINT, FIXED_CHECKPOINT, FIXED_FACE_BOX, FIXED_PHOTO, create_app
-from web_demo.recognition import ExpressionRecognizer
+from web.explainer.app import DAN_CHECKPOINT, FIXED_CHECKPOINT, FIXED_FACE_BOX, FIXED_PHOTO, create_app
+from web.explainer.recognition import ExpressionRecognizer
 
 
 @pytest.fixture(scope="module")

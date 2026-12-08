@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import {drawHeatmap, number, outputPointForInput, vectorIndex, vectorPoint} from "../static/explainer-detail.js";
+import {drawHeatmap, number, outputPointForInput, vectorIndex, vectorPoint} from "../web/explainer/static/explainer-detail.js";
 
 test("stride-2 projection does not remap an input pixel skipped by the kernel", () => {
   const projection = {window:{height:1, width:1}, padding:[0, 0], stride:[2, 2]};
