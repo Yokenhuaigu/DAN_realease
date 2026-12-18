@@ -1,0 +1,3 @@
+bf2a9245eea6ad3da985b536aa0e4e64e786287bc0ba7bc0975154c1dc88118b  resnet18-comparisons.zip
+63d6ef9a9964a3f53c2d50bdc1cdb6b3afbe5964322765963c0dbd509433f662  resnet18-rafdb-8328.zip
+a3218a119719ceecf9d53cf9656d3bae074bc9684b4efb72ec09c6cc7f929536  resnet18-training.zip

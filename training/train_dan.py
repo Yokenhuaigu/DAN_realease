@@ -63,9 +63,9 @@ def parse_args():
     # batch_size：每个 batch 的图片数量；workers：数据加载的子进程数。
     parser.add_argument('--batch_size', type=int, default=32, help='Batch size.')
 
-    # 原有协议对注意力头使用 5 倍学习率；匹配协议中全部参数使用同一个学习率。
+    # 两种训练模式共用 ResNet18 基线的初始学习率。
     parser.add_argument(
-        '--lr', type=float, help='Initial SGD learning rate (0.01 legacy, 0.0125 matched).'
+        '--lr', type=float, default=baseline_training.DEFAULT_LR, help='Initial SGD learning rate.'
     )
     parser.add_argument(
         '--workers', default=2, type=int, help='Number of data loading workers.'
@@ -86,8 +86,6 @@ def parse_args():
         parser.error('--resume and --skip-test require --matched-baseline.')
     if args.raf_path is None:
         args.raf_path = baseline_training.RAF_PATH
-    if args.lr is None:
-        args.lr = baseline_training.DEFAULT_LR if args.matched_baseline else 0.01
     return args
 
 
@@ -318,18 +316,9 @@ def run_training():
         )
 
     # ---- 6.5 优化器和学习率调度 ----
-    # 将参数分成两组：预训练主干，以及注意力头、分类层和可学习类别中心。
-    # 第一组使用 args.lr；第二组使用 5 倍学习率。
-    # criterion_af 不属于 model，必须在这里单独将其参数加入优化器。
-    backbone_params = list(model.features.parameters())
-    head_params = [p for n, p in model.named_parameters() if not n.startswith('features.')] + list(criterion_af.parameters())
-    optimizer = torch.optim.SGD([
-        {'params': backbone_params, 'lr': args.lr},
-        {'params': head_params, 'lr': args.lr * 5.0},
-    ], lr=args.lr, weight_decay=1e-4, momentum=0.9)
-    # 每完成 10 轮，将两组参数的学习率都乘以 0.1。
-    # scheduler.step() 位于下方每轮验证结束的位置。
-    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.1)
+    # 主干、注意力头、分类层和可学习类别中心使用同一学习率。
+    parameters = list(model.parameters()) + list(criterion_af.parameters())
+    optimizer, scheduler = baseline_training.make_optimizer_and_scheduler(parameters, args.lr)
 
     # ---- 6.6 初始化保存目录和最佳准确率，开始逐轮训练 ----
     os.makedirs('checkpoints', exist_ok=True)
@@ -371,7 +360,7 @@ def run_training():
             correct_sum += correct_num
 
         # 训练准确率按样本统计；打印的损失按 batch 数量取平均。
-        # 日志中的 LR 来自优化器第一组，即主干参数组。
+        # 日志中的 LR 适用于全部参数。
         acc = correct_sum.float() / float(train_dataset.__len__())
         running_loss = running_loss / iter_cnt
         tqdm.write('[Epoch %d] Training accuracy: %.4f. Loss: %.3f. LR %.6f' % (

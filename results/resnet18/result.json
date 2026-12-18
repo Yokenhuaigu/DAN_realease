@@ -1,0 +1,87 @@
+{
+  "checkpoint": "calibrated.pth",
+  "epoch": 40,
+  "labels": [
+    "surprise",
+    "fear",
+    "disgust",
+    "happiness",
+    "sadness",
+    "anger",
+    "neutral"
+  ],
+  "before_calibration": {
+    "accuracy": 0.8285528031290743,
+    "loss": 0.7894500398029716,
+    "balanced_accuracy": 0.7173885815208967
+  },
+  "test_correct": 2555,
+  "test_samples": 3068,
+  "test_accuracy": 0.8327900912646675,
+  "balanced_accuracy": 0.7391304479265388,
+  "confusion_matrix": [
+    [
+      278,
+      8,
+      0,
+      7,
+      5,
+      9,
+      22
+    ],
+    [
+      13,
+      41,
+      1,
+      5,
+      9,
+      3,
+      2
+    ],
+    [
+      10,
+      3,
+      70,
+      18,
+      17,
+      9,
+      33
+    ],
+    [
+      13,
+      2,
+      7,
+      1093,
+      12,
+      9,
+      49
+    ],
+    [
+      2,
+      5,
+      11,
+      21,
+      386,
+      8,
+      45
+    ],
+    [
+      6,
+      2,
+      6,
+      11,
+      4,
+      127,
+      6
+    ],
+    [
+      24,
+      0,
+      14,
+      31,
+      45,
+      6,
+      560
+    ]
+  ]
+}

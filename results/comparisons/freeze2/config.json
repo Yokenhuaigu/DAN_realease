@@ -1,0 +1,42 @@
+{
+  "variant": "freeze2",
+  "epochs": 40,
+  "batch_size": 32,
+  "workers": 2,
+  "seed": 42,
+  "lr": 0.0125,
+  "optimizer": "SGD",
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "step_size": 10,
+  "gamma": 0.1,
+  "validation_split": "test",
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "pretraining": "ImageNet-1K V1",
+  "init_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "trainable": 10497031,
+  "parameters": 11180103,
+  "loss": "cross_entropy",
+  "torch": "2.7.1+cu118",
+  "torchvision": "0.22.1+cu118",
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "precision": "float32",
+  "file_hashes": {
+    "train.py": "ccd6514ec999cc7fbe692651f0288aa4703f926723261b86b5f9f22cdbdb7f5d",
+    "resnet18.py": "4b1f5bed09a04d663d61202e2f1457bd40bd4c4e4d79dd78002c98e2358cf467",
+    "train_resnet18.py": "397b4bc8cc1570e1b55f57bcb1422b1a4cd29fa18f21f6ef00de920fe4a080f6",
+    "train_dan.py": "f3bd49cd95e13f2de7f0d21a4d87f951a56e7a839063ae464c2070cd0a9bb06e",
+    "list_patition_label.txt": "59ffb2483a7134178850fafa407d3d9aab19b095a3e1e1b9ad84ce4c5f3306dc"
+  }
+}

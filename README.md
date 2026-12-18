@@ -62,9 +62,28 @@ Expand-Archive -LiteralPath .\demo_weights.zip -DestinationPath .
 
 识别流程先用 OpenCV 在本机定位人脸，再由 DAN 在 CUDA 上完成七分类。照片处理由本机服务完成。
 
+## 训练资源
+
+[数据集准备](datasets/README.md) · [初始化权重](model/README.md) · [模型包与校验值](weights/README.md) · [训练和复测步骤](docs/experiments.md)
+
+网页运行使用演示权重。若要评估训练后的模型，请按权重说明解压对应的实验包，单独指定 checkpoint。
+
 ## 实验结果
 
-这组结果来自 **2026 年 11 月 16 日** 留存的逐轮训练记录。两套模型各运行 **40 轮**。
+**ResNet18 冻结至 layer3，训练 40 轮后用训练集校准 BatchNorm，官方测试集答对 2,555 / 3,068 张，准确率 83.28%。** 下表对比同一轮模型校准前后的表现。
+
+| 方案 | 采用的权重 | 准确率 | 平衡准确率 |
+| --- | --- | ---: | ---: |
+| ResNet18 | 第 40 轮，校准前 | 82.86% | 71.74% |
+| ResNet18 | 第 40 轮，校准后 | **83.28%** | 73.91% |
+
+[完整结果与复现条件](results/README.md) · [下载 83.28% 权重](https://github.com/Yokenhuaigu/DAN_realease/releases/download/resnet18-rafdb-20261218/resnet18-rafdb-8328.zip) · [ResNet18 对照曲线](results/comparisons/comparison.png)
+
+这些实验逐轮查看了官方测试集，并据此比较训练方案。解读结果时需要考虑这一点。
+
+### 历史实验
+
+下表来自 [2026 年 11 月 16 日的逐轮训练记录](results/history/rafdb-2026-11-16/results.md)。两套模型各运行 **40 轮**。
 
 | 模型 | 最佳评估轮次 | 准确率 | 平衡准确率 |
 | --- | ---: | ---: | ---: |
@@ -75,8 +94,6 @@ Expand-Archive -LiteralPath .\demo_weights.zip -DestinationPath .
 
 [演示权重](weights/README.md) · [训练、评估和绘图](docs/experiments.md)
 
-
-
 ## 项目结构
 
 ```text
@@ -86,19 +103,7 @@ DAN_realease/
 │   └── dan.py                          # DAN 网络与多头注意力模块
 ├── training/                           # 模型训练与验证脚本
 │   ├── train_resnet18.py               # ResNet18 基线训练、续训和评估
-│   └── train_dan.py                    # DAN 原配方训练与匹配基线实验
-├── ablation/                           # 受控消融实验（每个实验独立文件夹）
-│   ├── common.py                       # 共用 MS-Celeb 主干加载与训练评估流程
-│   ├── run_all.py                      # 按组批量运行入口
-│   ├── summarize.py                    # 结果汇总表与对比图生成脚本
-│   ├── A0_baseline_resnet18/           # A0: ResNet18 基线
-│   ├── A1_sa_only/                     # A1: 4 头仅空间注意力 SA
-│   ├── A2_ca_only/                     # A2: 4 头仅通道注意力 CA
-│   ├── A3_sa_ca/                       # A3: 4 头完整交叉注意力 SA+CA
-│   ├── A4_dan_full/                    # A4: 4 头完整 DAN（含 PartitionLoss）
-│   ├── B1_heads_1/                     # B1: 单头 DAN (K=1)
-│   ├── B2_heads_2/                     # B2: 双头 DAN (K=2)
-│   └── B3_heads_8/                     # B3: 八头 DAN (K=8)
+│   └── train_dan.py                    # DAN 训练与匹配基线实验
 ├── evaluation/                         # 模型评估与可视化脚本
 │   ├── raf_inference.py                # 评估与绘图脚本共用的权重加载
 │   ├── plot_training_curves.py         # 从逐轮日志绘制 Accuracy 与 Loss
@@ -127,7 +132,8 @@ DAN_realease/
 │   ├── ENVIRONMENT.md                  # 环境自检、排错及开发测试
 │   ├── experiments.md                  # 训练、评估与实验图运行指南
 │   └── images/                         # 网页实拍截图
-├── weights/                            # 演示权重说明及本地解压目录
+├── results/                            # 实验指标、预测明细、曲线与混淆矩阵
+├── weights/                            # 实验与演示模型说明、校验清单和解压目录
 ├── model/                              # 初始化权重说明及本地存放目录
 ├── datasets/                           # 数据集获取与摆放说明
 ├── requirements.txt                    # Python 运行依赖与 CUDA 版本

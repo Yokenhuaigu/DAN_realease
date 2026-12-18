@@ -51,24 +51,18 @@ def test_dataset_loads_multidot_names(raf_data):
     assert label == 0
 
 
-def test_stratified_validation_excludes_official_test_and_uses_shared_normalization(raf_data):
-    train, val = training.training_datasets(raf_data, val_fraction=0.34, seed=5)
-    repeat_train, repeat_val = training.training_datasets(raf_data, val_fraction=0.34, seed=5)
-    official_test = training.RafDataSet(raf_data, "test", training.evaluation_transform())
-    assert train.indices == repeat_train.indices
-    assert val.indices == repeat_val.indices
-    assert set(train.indices).isdisjoint(val.indices)
-    assert sorted(train.indices + val.indices) == list(range(21))
-    for subset in (train, val):
-        assert set(subset.dataset.label[subset.indices]) == set(range(7))
-        assert all(path.name.startswith("train_") for path in subset.dataset.file_paths)
-    assert all(path.name.startswith("test_") for path in official_test.file_paths)
-    train_normalize = next(item for item in train.dataset.transform.transforms
+def test_training_uses_full_official_train_and_validates_on_official_test(raf_data):
+    train, val = training.training_datasets(raf_data)
+    assert len(train) == 21
+    assert len(val) == 7
+    assert all(path.name.startswith("train_") for path in train.file_paths)
+    assert all(path.name.startswith("test_") for path in val.file_paths)
+    train_normalize = next(item for item in train.transform.transforms
                            if isinstance(item, training.transforms.Normalize))
     assert tuple(train_normalize.mean) == training.RGB_MEAN
     assert tuple(train_normalize.std) == training.RGB_STD
     val_image, _ = val[0]
-    unnormalized, _ = training.RafDataSet(raf_data, "train")[val.indices[0]]
+    unnormalized, _ = training.RafDataSet(raf_data, "test")[0]
     rgb = torch.tensor(np.array(unnormalized)[0, 0], dtype=torch.float32) / 255
     assert torch.allclose(
         val_image[:, 112, 112],
@@ -87,36 +81,47 @@ def test_evaluation_weights_short_last_batch_by_sample_count():
     assert result["balanced_accuracy"] == balanced_accuracy_score(labels, scores.argmax(1))
 
 
-def test_final_test_follows_selection_and_resuming_preserves_training(raf_data, monkeypatch):
-    class TinyModel(nn.Sequential):
-        def __init__(self, num_class, pretrained):
-            super().__init__(nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(3, num_class))
+def test_sgd_uses_one_learning_rate_and_decays_after_every_ten_epochs():
+    parameters = nn.Linear(3, 7).parameters()
+    optimizer, scheduler = training.make_optimizer_and_scheduler(parameters, training.DEFAULT_LR)
+    assert len(optimizer.param_groups) == 1
+    learning_rates = []
+    for _ in range(40):
+        learning_rates.append(optimizer.param_groups[0]["lr"])
+        optimizer.step()
+        scheduler.step()
+    expected = [0.0125] * 10 + [0.00125] * 10 + [0.000125] * 10 + [0.0000125] * 10
+    assert learning_rates == pytest.approx(expected)
 
-        def forward(self, batch):
-            assert batch.is_cuda and next(self.parameters()).is_cuda
-            return super().forward(batch)
 
+class TinyModel(nn.Sequential):
+    def __init__(self, num_class, pretrained):
+        super().__init__(nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(3, num_class))
+
+    def forward(self, batch):
+        assert batch.is_cuda and next(self.parameters()).is_cuda
+        return super().forward(batch)
+
+
+def test_validation_runs_each_epoch_and_resuming_preserves_training(raf_data, monkeypatch):
     args = argparse.Namespace(
         raf_path=raf_data, batch_size=4, lr=0.0125, workers=0, epochs=2,
-        val_fraction=0.34, seed=5, checkpoint_dir=raf_data / "runs",
-        resume=None, skip_test=False,
+        seed=5, checkpoint_dir=raf_data / "runs", resume=None, skip_test=False,
     )
     phases = []
-    original_dataset = training.RafDataSet
+    run_epoch = training.run_epoch
 
-    class ObservedDataset(original_dataset):
-        def __init__(self, raf_path, phase, transform=None):
-            phases.append(phase)
-            if phase == "test":
-                assert len(list(args.checkpoint_dir.glob("*/best.pth"))) > 0
-            super().__init__(raf_path, phase, transform)
+    def observed_epoch(model, loader, *args, **kwargs):
+        phases.append(loader.dataset.phase)
+        return run_epoch(model, loader, *args, **kwargs)
 
     monkeypatch.setattr(training, "ResNet18", TinyModel)
-    monkeypatch.setattr(training, "RafDataSet", ObservedDataset)
+    monkeypatch.setattr(training, "run_epoch", observed_epoch)
     full = training.run_training(args)
-    assert phases == ["train", "test"]
+    assert phases == ["train", "test", "train", "test"]
     full_state = torch.load(full / "last.pth", map_location="cpu", weights_only=True)
     assert full_state["iter"] == 2
+    assert full_state["validation_split"] == "test"
     assert full_state["scheduler_state_dict"]["last_epoch"] == 2
     assert full_state["labels"] == training.LABELS
     assert full_state["normalization"] == {"mean": training.RGB_MEAN, "std": training.RGB_STD}
@@ -125,7 +130,7 @@ def test_final_test_follows_selection_and_resuming_preserves_training(raf_data, 
     phases.clear()
     args.epochs, args.skip_test = 1, True
     partial = training.run_training(args)
-    assert phases == ["train"]
+    assert phases == ["train", "test"]
     args.epochs = 2
     args.resume = partial / "last.pth"
     resumed = training.run_training(args)
@@ -135,6 +140,26 @@ def test_final_test_follows_selection_and_resuming_preserves_training(raf_data, 
     assert resumed_state["scheduler_state_dict"] == full_state["scheduler_state_dict"]
     for name, tensor in full_state["model_state_dict"].items():
         assert torch.equal(tensor, resumed_state["model_state_dict"][name]), name
+
+
+def test_resuming_revalidates_legacy_best_checkpoint(raf_data, monkeypatch):
+    args = argparse.Namespace(
+        raf_path=raf_data, batch_size=4, lr=0.0125, workers=0, epochs=1,
+        seed=5, checkpoint_dir=raf_data / "runs", resume=None, skip_test=True,
+    )
+    monkeypatch.setattr(training, "ResNet18", TinyModel)
+    original = training.run_training(args)
+    args.resume = original / "last.pth"
+    legacy = torch.load(args.resume, map_location="cpu", weights_only=True)
+    official_test_metrics = legacy["best_validation"]
+    legacy.pop("validation_split")
+    legacy["best_validation"] = {"accuracy": 1.0, "balanced_accuracy": 1.0, "loss": 0.0}
+    torch.save(legacy, args.resume)
+
+    resumed = training.run_training(args)
+    best = torch.load(resumed / "best.pth", map_location="cpu", weights_only=True)
+    assert best["validation_split"] == "test"
+    assert best["validation"] == best["best_validation"] == official_test_metrics
 
 
 def test_dan_matched_mode_uses_shared_baseline_protocol(monkeypatch):
@@ -150,7 +175,7 @@ def test_dan_matched_mode_uses_shared_baseline_protocol(monkeypatch):
     dan_pro.run_training()
     assert observed["model_name"] == "DAN"
     assert observed["args"]["lr"] == 0.0125
-    assert observed["args"]["val_fraction"] == 0.2
+    assert "val_fraction" not in observed["args"]
     assert observed["args"]["seed"] == 42
     assert observed["args"]["skip_test"] is True
     model = observed["model_factory"](num_class=7, pretrained=False).to("cuda:0").train()
@@ -159,4 +184,4 @@ def test_dan_matched_mode_uses_shared_baseline_protocol(monkeypatch):
     assert all(module.training for module in model.modules() if isinstance(module, nn.BatchNorm1d))
 
     monkeypatch.setattr(sys, "argv", ["train_dan.py"])
-    assert dan_pro.parse_args().lr == 0.01
+    assert dan_pro.parse_args().lr == training.DEFAULT_LR
